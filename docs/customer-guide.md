@@ -30,8 +30,8 @@ https://console.radwarecloud.com/
 
 ## In-Path Quickstart
 
-1. In Radware Cloud, create a homegrown agent with in-path enforcement.
-2. In n8n, create `Radware In-Path API` credentials.
+1. In Radware Cloud, open **Agentic AI Protection** > **Integrations**, select the **Custom agents** tab and click **Add Agent** on the **Homegrown** tile. If your portal has no **Integrations** page, click the **+** icon on the **Agentic** page and select **Add Homegrown Agent**. Select **In-Path Enforcement**. Under **Custom Provider**, select your LLM provider and enter its API key. Set **Behavior Data Leakage Prevention** to **Block and Report** and select the guard template.
+2. In n8n, create `Radware In-Path API` credentials. Radware account in the EU region: leave `Resolved Base URL` empty. US region: enter `https://api-agentic-us.radwarecloud.com/v1/<provider>`, for example `https://api-agentic-us.radwarecloud.com/v1/openai`. A key works only in the region of its account.
 3. Add an n8n `AI Agent`.
 4. Add `Radware Chat Model`.
 5. Connect `Radware Chat Model` to the AI Agent's Chat Model input.
@@ -60,6 +60,22 @@ For Behavioral / Agentic Protection validation, use a workflow where the AI Agen
 n8n community nodes cannot globally intercept every AI Agent tool or workflow action before execution. An out-of-path guard node would protect only actions a customer manually routes through that node or a guarded sub-workflow. That is useful as an advanced workflow pattern, but it is not a full one-go n8n AI Agent protection deployment.
 
 Because this package is intended to be public and easy for customers to use, it exposes only the in-path model node.
+
+## Change The Key
+
+1. In Radware Cloud, create a second agent with the same protection settings and copy its key. The key is shown only once. The old key keeps working meanwhile.
+2. In n8n, open the `Radware In-Path API` credential, paste the new key over the old one and click **Save**. n8n tests it at once.
+3. Send a prompt that Radware blocks. The Event ID in the answer starts with the name of the Radware agent, so it shows which key is in use.
+4. When nothing uses the old key any more, delete the first agent.
+
+The next workflow run uses the new key. n8n needs no restart, and the workflows stay as they are.
+
+To keep the same agent instead, open it for editing and click **Generate a new API key** on its **API Key** tab, if your portal shows this tab. The current key then stops working immediately, so do step 2 right away.
+
+## If n8n Cannot Connect
+
+- `Couldn't connect with these settings` with the detail `Forbidden`: Radware does not know the key at this address. Copy the key again, and check that the address is the one of your region.
+- No answer: n8n needs outbound HTTPS (TCP 443) to `api-agentic-eu.radwarecloud.com`, or to `api-agentic-us.radwarecloud.com` for an account in the US region.
 
 ## Production Defaults
 

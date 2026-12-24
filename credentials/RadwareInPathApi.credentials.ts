@@ -63,23 +63,23 @@ export class RadwareInPathApi implements ICredentialType {
 					provider: ['custom'],
 				},
 			},
-			description: 'Provider segment to append to https://api.agentic.radwarecto.com/v1/',
+			description: 'Provider segment to append to the Radware address, for example https://api-agentic-eu.radwarecloud.com/v1/',
 		},
 		{
 			displayName: 'Resolved Base URL',
 			name: 'baseUrl',
 			type: 'string',
 			default: '',
-			placeholder: 'https://api.agentic.radwarecto.com/v1/openai',
+			placeholder: 'https://api-agentic-eu.radwarecloud.com/v1/openai',
 			description:
-				'Optional full Radware in-path base URL. If empty, the node uses https://api.agentic.radwarecto.com/v1/<provider>.',
+				'Leave empty for a Radware account in the EU region (https://api-agentic-eu.radwarecloud.com/v1/&lt;provider&gt;). For an account in the US region enter https://api-agentic-us.radwarecloud.com/v1/&lt;provider&gt;, for example https://api-agentic-us.radwarecloud.com/v1/openai. A key works only in the region of its account.',
 		},
 	];
 
 	test: ICredentialTestRequest = {
 		request: {
 			baseURL:
-				'={{$credentials.baseUrl || "https://api.agentic.radwarecto.com/v1/" + (($credentials.provider === "custom" ? $credentials.customProviderSegment : $credentials.provider) || "openai")}}',
+				'={{$credentials.baseUrl || "https://api-agentic-eu.radwarecloud.com/v1/" + (($credentials.provider === "custom" ? $credentials.customProviderSegment : $credentials.provider) || "openai")}}',
 			url: '/models',
 		},
 	};

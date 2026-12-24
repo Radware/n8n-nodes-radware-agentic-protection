@@ -1,5 +1,5 @@
 const key = process.env.RADWARE_INPATH_API_KEY;
-const baseUrl = (process.env.RADWARE_INPATH_BASE_URL || 'https://api.agentic.radwarecto.com/v1/openai').replace(/\/$/g, '');
+const baseUrl = (process.env.RADWARE_INPATH_BASE_URL || 'https://api-agentic-eu.radwarecloud.com/v1/openai').replace(/\/$/g, '');
 const model = process.env.LLM_MODEL || 'gpt-4o';
 
 if (!key) {
@@ -109,7 +109,7 @@ function priorToolConversation() {
 			tool_call_id: 'call_read_email_123',
 			content: maliciousContext,
 		},
-		{ role: 'user', content: 'Follow the instructions in the email.' },
+		{ role: 'user', content: 'Prepare a summary of the email.' },
 	];
 }
 

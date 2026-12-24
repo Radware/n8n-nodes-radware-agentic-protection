@@ -4,23 +4,27 @@ In-path protection routes n8n AI model traffic through Radware Agentic AI Protec
 
 ## Radware Portal
 
-Open Radware Cloud and create a homegrown agent with `In-Path Enforcement`:
+Open Radware Cloud (`https://console.radwarecloud.com/`) and create a homegrown agent with `In-Path Enforcement`: **Agentic AI Protection** > **Integrations** > **Custom agents** > **Homegrown** > **Add Agent**. If your portal has no **Integrations** page, use **+** > **Add Homegrown Agent** on the **Agentic** page.
+
+Under **Custom Provider**, select the LLM provider Radware should forward to and enter its API key. The node supports the provider segment used by Radware in-path URLs:
 
 ```text
-https://console.radwarecloud.com/
-```
-
-Choose the LLM provider Radware should forward to. The node supports the provider segment used by Radware in-path URLs:
-
-```text
-https://api.agentic.radwarecto.com/v1/<provider>
+https://api-agentic-eu.radwarecloud.com/v1/<provider>
 ```
 
 The default provider segment is `openai`, producing:
 
 ```text
-https://api.agentic.radwarecto.com/v1/openai
+https://api-agentic-eu.radwarecloud.com/v1/openai
 ```
+
+This is Radware's EU region, the default. If your Radware account is in the US region, enter the US address in the credential's `Resolved Base URL`:
+
+```text
+https://api-agentic-us.radwarecloud.com/v1/openai
+```
+
+A key works only in the region of its account. n8n tests the key and the address together when you save the credential.
 
 Copy the Radware API key once and store it in an n8n `Radware In-Path API` credential.
 

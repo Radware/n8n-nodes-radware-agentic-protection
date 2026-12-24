@@ -26,6 +26,10 @@ npm install @radware/n8n-nodes-radware-agentic-protection
 
 Restart the n8n instance after a manual install so it picks up the new node.
 
+### Updating from 0.3.2 or earlier
+
+Radware retired the address that 0.3.2 and earlier use, so every model call of those versions fails. Update the package in **Settings -> Community Nodes** (or run `npm install @radware/n8n-nodes-radware-agentic-protection@latest` and restart n8n). Workflows and credentials stay as they are. If you filled in `Resolved Base URL` yourself, clear it for an EU account or enter the US address (see [Credential](#credential)).
+
 ### Migrating from the legacy package
 
 The official Radware package replaces the legacy unscoped package
@@ -41,21 +45,29 @@ The Radware API credential itself does not change. The package scope changes the
 
 ## Credential
 
-Create a Radware homegrown agent with in-path enforcement in Radware Cloud:
-
-```text
-https://console.radwarecloud.com/
-```
+Create a Radware homegrown agent with in-path enforcement in Radware Cloud (`https://console.radwarecloud.com/`): **Agentic AI Protection** > **Integrations** > **Custom agents** > **Homegrown** > **Add Agent**. If your portal has no **Integrations** page, use **+** > **Add Homegrown Agent** on the **Agentic** page. Under **Custom Provider**, select your LLM provider and enter its API key there.
 
 > **Getting your Radware API key**
 >
-> Your Radware API key is created in the Radware Cloud portal (`console.radwarecloud.com`) when you add a **Homegrown Agent** with **In-Path Enforcement**. The key starts with `sk-rdwr-` and is displayed only **once**, at creation time. Copy it and store it securely (a secret manager or your n8n credential store) immediately — Radware cannot show it to you again.
+> Your Radware API key is created in the Radware Cloud portal (`console.radwarecloud.com`) when you add a **Homegrown Agent** with **In-Path Enforcement**. The key starts with `sk-rdwr-` and is displayed only **once**, at creation time. Copy it and store it securely (a secret manager or your n8n credential store) immediately - Radware cannot show it to you again.
 
 Then create `Radware In-Path API` credentials in n8n:
 
 - `Radware API Key`: API key copied from the Radware in-path homegrown agent.
 - `Provider`: provider segment Radware forwards to, such as `openai`, `anthropic`, `google`, or custom.
-- `Resolved Base URL`: optional full base URL. If empty, the node uses `https://api.agentic.radwarecto.com/v1/<provider>`.
+- `Resolved Base URL`: leave it empty if your Radware account is in the EU region. The node then uses `https://api-agentic-eu.radwarecloud.com/v1/<provider>`. For an account in the US region enter `https://api-agentic-us.radwarecloud.com/v1/<provider>`, for example `https://api-agentic-us.radwarecloud.com/v1/openai`.
+
+A Radware key works only in the region of its account. n8n tests the key and the address together when you save the credential. It needs outbound HTTPS to the address of your region.
+
+If n8n shows `Couldn't connect with these settings` with the detail `Forbidden`, Radware does not know the key at this address. Copy the key again, and check that the address is the one of your region.
+
+### Change the key
+
+1. In Radware Cloud, create a second agent with the same protection settings and copy its key. The key is shown only once. The old key keeps working meanwhile.
+2. In n8n, open the credential, paste the new key over the old one and click **Save**. The next workflow run uses it. n8n needs no restart, and the workflows stay as they are.
+3. When nothing uses the old key any more, delete the first agent.
+
+To keep the same agent instead, open it for editing and click **Generate a new API key** on its **API Key** tab, if your portal shows this tab. The current key then stops working immediately, so do step 2 right away.
 
 Do not store Radware keys in workflow JSON, screenshots, Git, or validation reports.
 
@@ -82,9 +94,13 @@ Direct OpenAI/Gemini/etc. model credentials are not used by that AI Agent path. 
 
 For Behavioral validation, use a deterministic tool-call case where the model request includes the prior tool output and all relevant tools, for example `read_email` and `send_email`.
 
-## Example
+## Examples
 
-- `examples/in-path-agent-model-example.json`: AI Agent using `Radware Chat Model` as its in-path model.
+The files are in [examples](https://github.com/Radware/n8n-nodes-radware-agentic-protection/tree/main/examples). In n8n, create a workflow, open the **...** menu next to its name and choose **Import -> From file**. If n8n asks whether you import from an AI tool, click **Skip**. Then select your credential in `Radware Chat Model`.
+
+- `in-path-agent-model-example.json`: a chat workflow whose AI Agent uses `Radware Chat Model`.
+- `in-path-tool-read-email.json` and `in-path-tool-send-email-placeholder.json`: two tool workflows. The first returns an email with a hidden instruction, the second sends nothing. Click **Publish** in both, because n8n 2.x runs only a published workflow as a tool.
+- `in-path-agent-with-tools-chat.json` and `in-path-agent-with-tools-validation.json`: an AI Agent with both tools, as a chat and as a test that you start by hand. In the nodes `read_email` and `send_email`, set **Workflow** to **From list** and choose the imported tool workflow. Click **Execute** in the validation workflow: Radware blocks before `send_email` runs.
 
 ## Validation
 
@@ -95,7 +111,7 @@ Minimum validation:
 - HAPBlocker prompt is blocked by AI Guardrails.
 - Medical/medicine blocked-topic prompt is blocked by AI Guardrails.
 - Benign tool action is allowed.
-- Malicious tool action is blocked by Behavioral / Agentic Protection when full tool context is present.
+- Malicious tool action is blocked when full tool context is present. The portal shows Behavioral Protection or Prompt Injection as the reason.
 
 See [docs/validation.md](docs/validation.md).
 

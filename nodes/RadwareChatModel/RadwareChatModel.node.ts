@@ -20,6 +20,10 @@ type RadwareInPathCredentials = ICredentialDataDecryptedObject & {
 	baseUrl?: string;
 };
 
+// Radware's EU region. An account in the US region sets the credential's Resolved Base URL to
+// https://api-agentic-us.radwarecloud.com/v1/<provider>.
+const DEFAULT_RADWARE_IN_PATH_HOST = 'https://api-agentic-eu.radwarecloud.com';
+
 function cleanSegment(value: string): string {
 	return value.trim().replace(/^\/+|\/+$/g, '').toLowerCase();
 }
@@ -35,7 +39,7 @@ function resolveBaseUrl(credentials: RadwareInPathCredentials): string {
 			? cleanSegment(String(credentials.customProviderSegment ?? 'openai'))
 			: cleanSegment(String(credentials.provider ?? 'openai'));
 
-	return `https://api.agentic.radwarecto.com/v1/${provider || 'openai'}`;
+	return `${DEFAULT_RADWARE_IN_PATH_HOST}/v1/${provider || 'openai'}`;
 }
 
 export class RadwareChatModel implements INodeType {

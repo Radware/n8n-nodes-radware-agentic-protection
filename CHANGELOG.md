@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-24
+
+### Changed
+
+- The default address is now Radware's EU region,
+  `https://api-agentic-eu.radwarecloud.com/v1/<provider>`. Radware retired the old
+  default, `api.agentic.radwarecto.com`. It no longer exists, so 0.3.2 and earlier
+  fail every model call when `Resolved Base URL` is empty.
+- The credential test uses the same default.
+- The credential and the docs name the address for a Radware account in the US
+  region: `https://api-agentic-us.radwarecloud.com/v1/<provider>` in
+  `Resolved Base URL`. A key works only in the region of its account.
+- If you set `Resolved Base URL` to the old address, clear the field or replace it.
+- The validation page sends a prompt that does not ask for the action, so Radware
+  blocks the tool call that the email asks for.
+
+### Added
+
+- Tests for the default endpoint, the provider segment and the `Resolved Base URL`
+  override, in both the node and the credential test.
+- How to change the key, what to check when n8n cannot connect, and how to import
+  the example workflows.
+
 ## [0.3.2] - 2026-08-04
 
 ### Fixed

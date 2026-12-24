@@ -14,7 +14,7 @@ Customer-facing n8n community node package `@radware/n8n-nodes-radware-agentic-p
 
 ## Layout
 
-- `nodes/RadwareChatModel/RadwareChatModel.node.ts` — delegates to `@n8n/ai-node-sdk` `supplyModel()`; `resolveBaseUrl()`/`cleanSegment()` build `https://api.agentic.radwarecto.com/v1/<provider>`.
+- `nodes/RadwareChatModel/RadwareChatModel.node.ts` — delegates to `@n8n/ai-node-sdk` `supplyModel()`; `resolveBaseUrl()`/`cleanSegment()` build `https://api-agentic-eu.radwarecloud.com/v1/<provider>` (the EU default since 0.3.3, the old `api.agentic.radwarecto.com` is retired). The credential's `baseUrl` (Resolved Base URL) overrides it.
 - `credentials/RadwareInPathApi.credentials.ts` — apiKey (`password: true`), base URL, provider segment; `ICredentialTestRequest` hits `/models` for the UI Test button.
 - CI: `.github/workflows/ci.yml` (install→build→lint→test→pack dry-run), `publish.yml` (tag-triggered, npm OIDC provenance). These are the reference workflows for all Radware connectors — keep them green.
 

@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,15 +16,16 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
+      # npm trusts this workflow (Trusted Publisher in the npm package settings), so no
+      # npm token is stored. That needs npm 11.5.1 or later, which comes with Node 24.
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
           registry-url: https://registry.npmjs.org
-          cache: npm
+          package-manager-cache: false
       - run: npm ci
       - run: npm test
       - run: npm pack --dry-run
       - run: npm run release
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_ACCESS: public
